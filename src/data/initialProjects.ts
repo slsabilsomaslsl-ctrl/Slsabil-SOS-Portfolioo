@@ -1,0 +1,110 @@
+import { ProjectItem } from '../types';
+
+export const INITIAL_PROJECTS: ProjectItem[] = [
+  {
+    id: 'slsabilsos-portfolio',
+    title: 'تطبيق وبورتفوليو SlsabilSOS التفاعلي',
+    category: 'تصميم ويب & ذكاء اصطناعي تفاعلي',
+    categorySlug: 'web',
+    description: 'الموقع والبورتفوليو الذي تتصفحه الآن! مبني بأسلوب الجرنج والتصميم التفاعلي، مع مساعد ذكاء اصطناعي عراقي ولوحة تحكم متكاملة للمشاريع والرسائل.',
+    image: '/banner.jpg',
+    tags: ['React', 'TypeScript', 'TailwindCSS', 'Gemini AI', 'Grunge UI', 'Express'],
+    link: '#',
+    isSpecialNote: true,
+    specialNoteText: 'ملاحظه: هذا اني سويته ضمن المشاريع هيهي 🐱✨',
+    featured: true,
+    date: '2025 - 2026',
+    client: 'SlsabilSOS Brand'
+  },
+  {
+    id: 'ai-commercial-hyper',
+    title: 'حملة إعلانية سينمائية بالـ AI لمتجر إلكتروني',
+    category: 'إعلانات ذكاء اصطناعي & فيديو',
+    categorySlug: 'ai',
+    description: 'إنتاج إعلان ترويجي كامل بالذكاء الاصطناعي شمل توليد المشاهد الخيالية، السكربت الإعلاني المشوق، وتوليد المؤثرات الصوتية والموسيقى التصويرية.',
+    image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800&q=80',
+    tags: ['AI Video', 'Prompt Engineering', 'Sound FX', 'Motion Ads'],
+    link: '#',
+    featured: true,
+    date: '2025',
+    client: 'CyberStore Co.'
+  },
+  {
+    id: 'e-commerce-boutique',
+    title: 'متجر وتطبيق ملابس واكسسوارات تفاعلي',
+    category: 'تطبيقات ومتاجر ويب',
+    categorySlug: 'apps',
+    description: 'متجر رقمي عصري مع عربة تسوق ذكية، فلترة منتجات فورية، لوحة إدارة للمخزون، وتجربة مستخدم فائقة السرعة.',
+    image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80',
+    tags: ['React', 'Store Engine', 'Shopping Cart', 'Payment Gateway'],
+    link: '#',
+    featured: true,
+    date: '2025',
+    client: 'Urban Chic'
+  },
+  {
+    id: 'kids-youtube-channel',
+    title: 'سلسلة مغامرات كرتونية بالـ AI لقناة أطفال يوتيوب',
+    category: 'أنيميشن ومحتوى أطفال',
+    categorySlug: 'ai',
+    description: 'إنتاج 10 حلقات كرتونية بالذكاء الاصطناعي مع شخصيات متناسقة، دبلجة صوتية لطيفة للأطفال، وتصميم أغلفة جذابة حققت آلاف المشاهدات.',
+    image: 'https://images.unsplash.com/photo-1566438480900-0609be27a4be?auto=format&fit=crop&w=800&q=80',
+    tags: ['AI Kids Animation', 'Voiceover', 'YouTube SEO', 'Storytelling'],
+    link: '#',
+    featured: true,
+    date: '2025',
+    client: 'Little Stars TV'
+  },
+  {
+    id: 'grunge-cat-stickers',
+    title: 'حزمة ستيكرات قطط الجرنج والمطورين (Cat Stickers Pack)',
+    category: 'تصميم ستيكرات ومطبوعات',
+    categorySlug: 'design',
+    description: 'مجموعة متكاملة من تصاميم الستيكرات المقصوصة بالليزر لابتوبات المبرمجين والمصممين، مع خطوط قص دقيقة جاهزة للمطبعة.',
+    image: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b675?auto=format&fit=crop&w=800&q=80',
+    tags: ['Sticker Design', 'Die-Cut', 'Print Ready', 'Vector Illustration'],
+    link: '#',
+    featured: false,
+    date: '2025',
+    client: 'Slsabil Merch'
+  },
+  {
+    id: 'smart-study-summaries',
+    title: 'نظام ملخصات دراسية بصرية وخرائط مفاهيم للجامعات',
+    category: 'محتوى تعليمي وأكاديمي',
+    categorySlug: 'content',
+    description: 'تلخيص وتصميم ملازم طبية وهندسية بطريقة الإنفوجرافيك والخرائط الذهنية الذكية التي تسهل مراجعة المادة للامتحانات النهائية.',
+    image: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=800&q=80',
+    tags: ['Study Guide', 'Infographics', 'PDF Print', 'Mind Mapping'],
+    link: '#',
+    featured: false,
+    date: '2024',
+    client: 'مجموعة طلاب كليات الهندسة'
+  },
+  {
+    id: 'fantasy-novel-pdf',
+    title: 'رواية "حارس الأبواب السبعة" وتنسيق كتاب PDF تفاعلي',
+    category: 'كتابة قصص ونشر رقمي',
+    categorySlug: 'content',
+    description: 'تأليف وصياغة رواية خيال علمي ومغامرات مع إخراج فني وتصميم الغلاف والفصول ككتاب إلكتروني PDF تفاعلي فخم.',
+    image: 'https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=800&q=80',
+    tags: ['Story Writing', 'Novel', 'PDF Publishing', 'Editorial Design'],
+    link: '#',
+    featured: false,
+    date: '2024',
+    client: 'إصدار رقمي مستقل'
+  },
+  {
+    id: 'tech-brand-identity',
+    title: 'الهوية البصرية المتكاملة لشركة Nebula Tech',
+    category: 'هوية بصرية وتصميم شعارات',
+    categorySlug: 'design',
+    description: 'تصميم الشعار، باليت الألوان، ورق المراسلات، كروت الأعمال، ودليل إرشادات البراند الكامل للشركات التقنية الناشئة.',
+    image: 'https://images.unsplash.com/photo-1542744094-3a31f272c490?auto=format&fit=crop&w=800&q=80',
+    tags: ['Branding', 'Logo Design', 'Brand Guidelines', 'Typography'],
+    link: '#',
+    featured: false,
+    date: '2024',
+    client: 'Nebula Tech'
+  }
+];

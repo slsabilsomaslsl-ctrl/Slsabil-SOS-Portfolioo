@@ -1,0 +1,6 @@
+{
+  "name": "SlsabilSOS - Portfolio",
+  "description": "Interactive creative coding & design portfolio for SlsabilSOS with interactive services, Iraqi AI assistant, client inquiries, and project management dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
