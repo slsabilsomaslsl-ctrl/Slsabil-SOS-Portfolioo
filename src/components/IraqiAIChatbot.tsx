@@ -237,7 +237,7 @@ export const IraqiAIChatbot: React.FC<IraqiAIChatbotProps> = ({ isOpen, onClose 
       }
     } catch (err) {
       const fallbackId = 'msg-err-' + Date.now();
-      const fallbackText = 'تدلل أغاتي! نورت بورتفوليو سلسبيل. تكدر ترسل تفاصيل مشروعك من خانة تواصل معنا وسلسبيل راح تتواصل وياك بأسرع وقت! ✨';
+      const fallbackText = 'تدلل أغاتي! نورت بورتفوليو سلسبيل. تكدر تسألني هنا عن أي مشروع أو تراسل سلسبيل مباشرة على إنستغرام وتدلل! ✨';
       setMessages((prev) => [
         ...prev,
         {

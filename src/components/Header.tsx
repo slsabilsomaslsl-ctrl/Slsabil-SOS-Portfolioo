@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Sparkles, MessageSquare, Briefcase, Layers, Send, Instagram, Youtube, Lock, Menu, X, CheckCircle2 } from 'lucide-react';
+import { Sparkles, MessageSquare, Briefcase, Layers, Instagram, Youtube, Lock, Menu, X, CheckCircle2, Share2, ChevronDown } from 'lucide-react';
+import { SocialInteractiveMenu } from './SocialInteractiveMenu';
 
 interface HeaderProps {
   onOpenChat: () => void;
@@ -15,18 +16,19 @@ export const Header: React.FC<HeaderProps> = ({
   isDashboardOpen
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isSocialDropdownOpen, setIsSocialDropdownOpen] = useState(false);
 
   const navLinks = [
     { name: 'الرئيسية', href: '#hero' },
     { name: 'خدماتي (11 خدمة)', href: '#services' },
     { name: 'معرض الأعمال', href: '#projects' },
+    { name: 'حساباتي (@slsabil_sos)', href: '#social-hub' },
     { name: 'جرّب الخدمات تفاعلياً', href: '#demos' },
-    { name: 'تواصل معي', href: '#contact' },
   ];
 
   return (
     <header className="sticky top-0 z-50 bg-[#0c0d12]/90 backdrop-blur-md border-b border-blue-900/30">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between relative">
         
         {/* Logo / Brand */}
         <a href="#hero" className="flex items-center gap-3 group">
@@ -70,7 +72,7 @@ export const Header: React.FC<HeaderProps> = ({
             <a
               key={link.name}
               href={link.href}
-              className={`px-3.5 py-1.5 rounded-xl text-sm font-semibold transition-all duration-200 ${
+              className={`px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 ${
                 activeSection === link.href.replace('#', '')
                   ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30'
                   : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
@@ -83,26 +85,34 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Action Buttons & Socials */}
         <div className="hidden lg:flex items-center gap-3">
-          {/* Social Links */}
-          <div className="flex items-center gap-1.5 border-r border-slate-800 pr-3 mr-1">
-            <a
-              href="https://instagram.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="تابعني على إنستغرام"
-              className="p-2 rounded-xl bg-slate-900/80 text-pink-400 hover:bg-pink-950/40 hover:text-pink-300 border border-slate-800 transition-colors"
+          {/* Interactive Social Menu Trigger */}
+          <div className="relative">
+            <button
+              onClick={() => setIsSocialDropdownOpen(!isSocialDropdownOpen)}
+              className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700/80 text-xs font-bold transition-all shadow-sm group"
+              title="عرض قائمة حسابات إنستغرام ويوتيوب الرسمية"
             >
-              <Instagram className="w-4 h-4" />
-            </a>
-            <a
-              href="https://youtube.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="قناة اليوتيوب"
-              className="p-2 rounded-xl bg-slate-900/80 text-red-400 hover:bg-red-950/40 hover:text-red-300 border border-slate-800 transition-colors"
-            >
-              <Youtube className="w-4 h-4" />
-            </a>
+              <div className="flex items-center -space-x-1 space-x-reverse">
+                <span className="w-5 h-5 rounded-full bg-gradient-to-tr from-pink-500 to-purple-600 flex items-center justify-center p-0.5 shadow-sm">
+                  <Instagram className="w-3 h-3 text-white" />
+                </span>
+                <span className="w-5 h-5 rounded-full bg-red-600 flex items-center justify-center p-0.5 shadow-sm">
+                  <Youtube className="w-3 h-3 text-white" />
+                </span>
+              </div>
+              <span className="font-mono text-pink-300">@slsabil_sos</span>
+              <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform ${isSocialDropdownOpen ? 'rotate-180' : ''}`} />
+            </button>
+
+            {/* Dropdown Card */}
+            {isSocialDropdownOpen && (
+              <div className="absolute left-0 top-full mt-3 z-50 animate-fadeIn">
+                <SocialInteractiveMenu 
+                  variant="dropdown" 
+                  onClose={() => setIsSocialDropdownOpen(false)} 
+                />
+              </div>
+            )}
           </div>
 
           {/* Iraqi AI Chatbot Trigger */}
@@ -126,19 +136,19 @@ export const Header: React.FC<HeaderProps> = ({
             <Lock className="w-3.5 h-3.5" />
             <span>{isDashboardOpen ? 'الرجوع للموقع' : 'لوحة التحكم'}</span>
           </button>
-
-          {/* Contact CTA */}
-          <a
-            href="#contact"
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-lg shadow-blue-600/30 transition-all hover:scale-105 active:scale-95"
-          >
-            <Send className="w-3.5 h-3.5" />
-            <span>طلب مشروع</span>
-          </a>
         </div>
 
         {/* Mobile Menu Button */}
         <div className="flex md:hidden items-center gap-2">
+          <button
+            onClick={() => setIsSocialDropdownOpen(!isSocialDropdownOpen)}
+            className="p-2 rounded-xl bg-pink-950/60 text-pink-400 border border-pink-800 text-xs font-bold flex items-center gap-1"
+            title="حساباتي الرسمية"
+          >
+            <Instagram className="w-3.5 h-3.5" />
+            <Youtube className="w-3.5 h-3.5 text-red-400" />
+          </button>
+
           <button
             onClick={onOpenChat}
             className="p-2 rounded-xl bg-blue-950 text-blue-400 border border-blue-800 text-sm"
@@ -154,6 +164,16 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
       </div>
+
+      {/* Mobile Social Modal/Dropdown */}
+      {isSocialDropdownOpen && (
+        <div className="lg:hidden px-4 pb-4 animate-fadeIn">
+          <SocialInteractiveMenu 
+            variant="dropdown" 
+            onClose={() => setIsSocialDropdownOpen(false)} 
+          />
+        </div>
+      )}
 
       {/* Mobile Dropdown Menu */}
       {mobileMenuOpen && (
@@ -191,24 +211,33 @@ export const Header: React.FC<HeaderProps> = ({
               <Lock className="w-4 h-4" />
               <span>{isDashboardOpen ? 'الرجوع للموقع' : 'لوحة التحكم وإدارة المشاريع'}</span>
             </button>
-            <div className="flex items-center justify-center gap-4 pt-2">
+            
+            {/* Direct Official Handles in Mobile */}
+            <div className="flex flex-col gap-2 pt-2 border-t border-slate-800">
               <a
-                href="https://instagram.com"
+                href="https://instagram.com/slsabil_sos"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 text-pink-400 text-sm"
+                className="flex items-center justify-between px-3 py-2 rounded-xl bg-pink-950/40 text-pink-300 border border-pink-900/50 text-xs font-bold"
               >
-                <Instagram className="w-4 h-4" />
-                <span>انستغرام</span>
+                <div className="flex items-center gap-2">
+                  <Instagram className="w-4 h-4 text-pink-400" />
+                  <span>إنستغرام سلسبيل</span>
+                </div>
+                <span className="font-mono text-pink-200">@slsabil_sos ↗</span>
               </a>
+
               <a
-                href="https://youtube.com"
+                href="https://youtube.com/@SlsabilSOS"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 text-red-400 text-sm"
+                className="flex items-center justify-between px-3 py-2 rounded-xl bg-red-950/40 text-red-300 border border-red-900/50 text-xs font-bold"
               >
-                <Youtube className="w-4 h-4" />
-                <span>يوتيوب</span>
+                <div className="flex items-center gap-2">
+                  <Youtube className="w-4 h-4 text-red-400" />
+                  <span>يوتيوب سلسبيل</span>
+                </div>
+                <span className="font-mono text-red-200">@SlsabilSOS ↗</span>
               </a>
             </div>
           </div>

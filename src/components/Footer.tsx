@@ -1,8 +1,10 @@
-import React from 'react';
-import { Instagram, Youtube, Mail, Heart, Sparkles, ArrowUp } from 'lucide-react';
+import React, { useState } from 'react';
+import { Instagram, Youtube, Heart, Sparkles, ArrowUp, Copy, Check } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 export const Footer: React.FC = () => {
+  const [copiedAccount, setCopiedAccount] = useState<string | null>(null);
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -13,6 +15,19 @@ export const Footer: React.FC = () => {
       spread: 70,
       origin: { y: 0.8 }
     });
+  };
+
+  const copyUsername = (username: string, platform: string) => {
+    navigator.clipboard.writeText(username);
+    setCopiedAccount(platform);
+    confetti({
+      particleCount: 20,
+      spread: 40,
+      origin: { y: 0.85 }
+    });
+    setTimeout(() => {
+      setCopiedAccount(null);
+    }, 2000);
   };
 
   return (
@@ -58,45 +73,67 @@ export const Footer: React.FC = () => {
               <li><a href="#services" className="hover:text-blue-400 transition-colors">الخدمات الـ 11 والأمثلة الفكاهية</a></li>
               <li><a href="#projects" className="hover:text-blue-400 transition-colors">معرض الأعمال والمشاريع</a></li>
               <li><a href="#demos" className="hover:text-blue-400 transition-colors">مختبر التجارب التفاعلية</a></li>
-              <li><a href="#contact" className="hover:text-blue-400 transition-colors">طلب مشروع وتواصل</a></li>
             </ul>
           </div>
 
           {/* Col 3: Social & Connect (4 cols) */}
           <div className="md:col-span-4 space-y-4">
-            <h4 className="text-sm font-bold text-white uppercase tracking-wider font-mono">
-              تواصل معي على السوشيال
-            </h4>
-            <p className="text-xs text-slate-400">تابعوا أحدث تصاميم وبرمجيات الـ AI على قنواتي:</p>
-
-            <div className="flex items-center gap-3">
-              <a
-                href="https://instagram.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-pink-950/40 text-pink-300 hover:bg-pink-900/60 border border-pink-800/50 text-xs font-bold transition-all"
-              >
-                <Instagram className="w-4 h-4 text-pink-400" />
-                <span>انستا</span>
+            <div className="flex items-center justify-between">
+              <h4 className="text-sm font-bold text-white uppercase tracking-wider font-mono">
+                حساباتي الرسمية
+              </h4>
+              <a href="#social-hub" className="text-xs text-blue-400 hover:underline">
+                عرض القائمة الكاملة ↗
               </a>
+            </div>
+            <p className="text-xs text-slate-400">تابعوا أحدث تصاميم وبرمجيات الـ AI واطلبوا مشاريعكم:</p>
 
-              <a
-                href="https://youtube.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-red-950/40 text-red-300 hover:bg-red-900/60 border border-red-800/50 text-xs font-bold transition-all"
-              >
-                <Youtube className="w-4 h-4 text-red-400" />
-                <span>يوتيوب</span>
-              </a>
+            <div className="space-y-2.5">
+              {/* Instagram handle row */}
+              <div className="flex items-center justify-between p-2 rounded-xl bg-slate-900/90 border border-pink-900/40">
+                <a
+                  href="https://instagram.com/slsabil_sos"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 text-xs font-bold text-pink-300 hover:text-pink-200"
+                >
+                  <Instagram className="w-4 h-4 text-pink-400" />
+                  <span className="font-mono">@slsabil_sos</span>
+                  <span className="text-[10px] text-slate-400 font-normal">(إنستغرام)</span>
+                </a>
 
-              <a
-                href="mailto:slsabilsomaslsl@gmail.com"
-                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 text-xs font-bold transition-all"
-              >
-                <Mail className="w-4 h-4 text-blue-400" />
-                <span>إيميل</span>
-              </a>
+                <button
+                  onClick={() => copyUsername('slsabil_sos', 'insta')}
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-pink-950/80 hover:bg-pink-900 text-pink-300 border border-pink-800/50 text-[11px] font-bold transition-all"
+                  title="نسخ يوزر الإنستغرام"
+                >
+                  {copiedAccount === 'insta' ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                  <span>{copiedAccount === 'insta' ? 'تم النسخ' : 'نسخ'}</span>
+                </button>
+              </div>
+
+              {/* YouTube handle row */}
+              <div className="flex items-center justify-between p-2 rounded-xl bg-slate-900/90 border border-red-900/40">
+                <a
+                  href="https://youtube.com/@SlsabilSOS"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 text-xs font-bold text-red-300 hover:text-red-200"
+                >
+                  <Youtube className="w-4 h-4 text-red-500" />
+                  <span className="font-mono">@SlsabilSOS</span>
+                  <span className="text-[10px] text-slate-400 font-normal">(يوتيوب)</span>
+                </a>
+
+                <button
+                  onClick={() => copyUsername('SlsabilSOS', 'youtube')}
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-950/80 hover:bg-red-900 text-red-300 border border-red-800/50 text-[11px] font-bold transition-all"
+                  title="نسخ يوزر اليوتيوب"
+                >
+                  {copiedAccount === 'youtube' ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                  <span>{copiedAccount === 'youtube' ? 'تم النسخ' : 'نسخ'}</span>
+                </button>
+              </div>
             </div>
           </div>
 

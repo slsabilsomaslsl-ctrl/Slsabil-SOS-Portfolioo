@@ -253,6 +253,82 @@ app.patch("/api/inquiries/:id", (req, res) => {
   res.json(inquiry);
 });
 
+// Resilient Gemini Generation with Model Fallback
+async function generateWithGemini(promptOrContents: any, config?: any): Promise<string> {
+  const ai = getGeminiClient();
+  if (!ai) {
+    throw new Error("No Gemini client available");
+  }
+
+  // 1. Try recommended primary model: gemini-3.8-flash with timeout
+  try {
+    const timeoutPromise = new Promise<never>((_, reject) => 
+      setTimeout(() => reject(new Error("Gemini primary model timeout")), 4000)
+    );
+    const generatePromise = ai.models.generateContent({
+      model: "gemini-3.8-flash",
+      contents: promptOrContents,
+      config: config,
+    });
+    const res = await Promise.race([generatePromise, timeoutPromise]);
+    if (res.text) return res.text;
+  } catch (err: any) {
+    console.warn("Primary model (gemini-3.8-flash) unavailable or rate-limited:", err?.message || err);
+    
+    // 2. Fallback to lightweight model: gemini-3.1-flash-lite
+    try {
+      const fallbackTimeoutPromise = new Promise<never>((_, reject) => 
+        setTimeout(() => reject(new Error("Gemini fallback model timeout")), 3000)
+      );
+      const fallbackPromise = ai.models.generateContent({
+        model: "gemini-3.1-flash-lite",
+        contents: promptOrContents,
+        config: config,
+      });
+      const fallbackRes = await Promise.race([fallbackPromise, fallbackTimeoutPromise]);
+      if (fallbackRes.text) return fallbackRes.text;
+    } catch (fallbackErr: any) {
+      console.warn("Fallback model (gemini-3.1-flash-lite) also failed:", fallbackErr?.message || fallbackErr);
+      throw fallbackErr;
+    }
+  }
+  return "";
+}
+
+// Smart contextual fallback in Iraqi dialect when API is under high demand or offline
+function getSmartIraqiFallback(userMsg: string): string {
+  const q = (userMsg || '').toLowerCase();
+  if (q.includes('سعر') || q.includes('اسعار') || q.includes('تكلفة') || q.includes('بكم') || q.includes('دولار') || q.includes('$')) {
+    return 'تدلل عيوني! أسعار سلسبيل كلش مناسبة ورخيصة وتبدأ من 10$ إلى 60$ فقط حسب نوع وحجم المشروع. تكدر تراسلها مباشرة على إنستغرام وتتفقون فوراً وتدلل يا غالي! 👦🏻✨';
+  }
+  if (q.includes('موقع') || q.includes('ويب') || q.includes('تطبيق') || q.includes('برمجة') || q.includes('كود')) {
+    return 'عاشت إيدك عيوني! سلسبيل تبني مواقع وتطبيقات تخبل وسريعة جداً بـ React وNext.js وتصاميم عصرية تناسب كل المشاريع، ومع لوحات تحكم متكاملة. تفضل كلي شنو فكرة موقعك؟ 💻✨';
+  }
+  if (q.includes('ستيكر') || q.includes('ملصق') || q.includes('لوغو') || q.includes('شعار') || q.includes('هوية')) {
+    return 'يا هلا بيك! سلسبيل تصمم هويات بصرية ولوغوهات وستيكرات احترافية قابلة للطباعة بدقة 4K مع خطوط قص دقيقة للمتاجر واللابتوبات. تحب نبلش بهوية لمشروعك؟ 🎨🔥';
+  }
+  if (q.includes('فيديو') || q.includes('يوتيوب') || q.includes('اعلان') || q.includes('أطفال') || q.includes('اطفال')) {
+    return 'فدوة لعينك! سلسبيل خبيرة بصناعة فيديوهات الذكاء الاصطناعي والإعلانات التجارية السينمائية وقنوات يوتيوب الأطفال والأنيميشن التفاعلي. تكدر تجرب نموذج الإعلانات من مختبر التجارب بالموقع! 🎬🚀';
+  }
+  if (q.includes('ملخص') || q.includes('دراسة') || q.includes('ملزمة') || q.includes('امتحان') || q.includes('بحث')) {
+    return 'هلا بطالبنا الشاطر! سلسبيل تحول أصعب المناهج والملازم الجامعية إلى خرائط ذهنية وملخصات بصرية تفاعلية تضمنلك الامتياز والـ 100 إن شاء الله! 📚💡';
+  }
+  if (q.includes('تواصل') || q.includes('انستا') || q.includes('انستغرام') || q.includes('يوتيوب') || q.includes('رقم') || q.includes('رسالة')) {
+    return 'تكدر تتواصل ويه سلسبيل مباشرة على إنستغرام: @slsabil_sos وتتابع قناتها على يوتيوب: @SlsabilSOS وتكدر تنسخ اليوزرات بضغطة زر من القائمة التفاعلية بالموقع وتدلل عيوني! 📲✨';
+  }
+  if (q.includes('منو انت') || q.includes('اسمك') || q.includes('من انت') || q.includes('سلسبيل')) {
+    return 'أني "مساعد سلسبيل الذكي"! فتى عراقي شاطر ومرح، اني هنا حتى أجاوبك على كل استفساراتك عن خدمات سلسبيل الإبداعية بالبرمجة والتصميم والذكاء الاصطناعي. نورتنا يا ورد! 👦🏻✌️';
+  }
+
+  const generalFallbacks = [
+    "هلا والله عيوني! نورت بورتفوليو المبدعة سلسبيل! 🌟 كلي شنو نوع المشروع اللي تحب نشتغله الك اليوم؟ موقع، فيديو بالـ AI، لو تصميم هوية بصرية؟ وتدلل!",
+    "تدلل أغاتي! سلسبيل شغلها يخبل بالبرمجة والذكاء الاصطناعي، بس كلي فكرتك وسلسبيل تحولها لحقيقة بأعلى جودة وسرعة! 👦🏻✨",
+    "عشت يا بطل! سؤالك بمحله. سلسبيل تقدم 11 خدمة رقمية متكاملة بأسعار رمزية ومناسبة للجميع، وتكدر تراسلها مباشرة على إنستغرام!",
+    "أهلاً وسهلاً يا غالي! اني هنا وياك خطوة بخطوة، تكدر تستفسر عن أي خدمة أو تجرّب أدوات الذكاء الاصطناعي من قسم التجارب التفاعلية!"
+  ];
+  return generalFallbacks[Math.floor(Math.random() * generalFallbacks.length)];
+}
+
 // Iraqi AI Assistant Chat Endpoint
 const IRAQI_ASSISTANT_SYSTEM_INSTRUCTION = `
 أنت "مساعد سلسبيل الذكي" (Slsabil's AI Assistant)، فتى عراقي يافع وشاب ذكي، عبقري ومرح، يمتلك صوتاً وشخصية فتى عراقي شاطر ومحبوب، تمثل المبرمجة والمصممة المبدعة سلسبيل (SlsabilSOS).
@@ -274,9 +350,9 @@ const IRAQI_ASSISTANT_SYSTEM_INSTRUCTION = `
 طبيعة شخصيتك وردودك كفتى ذكر عراقي:
 - فتى نشيط، خفيف الظل، فخور جداً بشغل سلسبيل وعبقريتها في البرمجة والتصميم.
 - تشرح للعميل كيف سلسبيل تكدر تساعده بأعلى جودة وبأسرع وقت.
-- تشجعه يراسل سلسبيل عبر فورم التواصل بالموقع أو عبر إنستغرام أو يوتيوب.
+- حسابات سلسبيل الرسمية هي: إنستغرام (@slsabil_sos) وقناة اليوتيوب (@SlsabilSOS). شجّعه يتابعها ويراسلها على الإنستغرام أو يشوف شروحاتها باليوتيوب.
 - الرد يكون بفقرات ممتعة وحيوية مع إيموجيز معبرة 👦🏻✨.
-- إذا سألك العميل عن الأسعار، كوله: "الأسعار كلش مناسبة وتعتمد على حجم المشروع، بس تكدر تقدم طلبك من خانة تواصل معنا وسلسبيل ترد عليك مباشرة بتفاصيل العرض والوقت!".
+- إذا سألك العميل عن الأسعار، كوله: "الأسعار كلش مناسبة ورخيصة بالدولار ($10 - $60) حسب الخدمة، وتكدر تراسل سلسبيل مباشرة على إنستغرام @slsabil_sos وتتفقون فوراً وتدلل!".
 `;
 
 app.post("/api/chat", async (req, res) => {
@@ -288,22 +364,14 @@ app.post("/api/chat", async (req, res) => {
 
     const ai = getGeminiClient();
     if (!ai) {
-      // Fallback if no API key is provided
-      const fallbackResponses = [
-        "هلا والله عيوني! نورت بورتفوليو سلسبيل الرهيب! 🌟 شنو تحب نسويلك اليوم؟ موقع، فيديو بالـ AI، لو ستيكرات تخبل؟ كلي واني ادللك!",
-        "تدلل أغاتي! سلسبيل شغلها يخبل بالبرمجة والتصميم، بس كلي فكرة مشروعك وسلسبيل تحولها لحقيقة بأعلى جودة وسرعة!",
-        "هلا بيك يا غالي! كل خدمات سلسبيل من برمجة مواقع، تطبيقات، ملخصات دراسية، وفيديوهات أطفال جاهزة الك. تكدر تراسلها مباشرة من خانة التواصل أو على إنستغرام!",
-        "عشت يا بطل! سؤالك بمحله. سلسبيل متخصصة بالذكاء الاصطناعي وتطوير الويب والهويات البصرية، وشغلها يرفع الراس هيهي 🤓"
-      ];
-      const randomFallback = fallbackResponses[Math.floor(Math.random() * fallbackResponses.length)];
-      return res.json({ reply: randomFallback });
+      return res.json({ reply: getSmartIraqiFallback(message) });
     }
 
     // Build chat contents from history
-    let contents = [];
+    let contents: any[] = [];
     if (Array.isArray(history) && history.length > 0) {
-      // take last 8 messages for context
-      const recent = history.slice(-8);
+      // take last 6 messages for context
+      const recent = history.slice(-6);
       for (const h of recent) {
         contents.push({
           role: h.sender === 'user' ? 'user' : 'model',
@@ -316,21 +384,23 @@ app.post("/api/chat", async (req, res) => {
       parts: [{ text: message }]
     });
 
-    const response = await ai.models.generateContent({
-      model: "gemini-3.7-flash",
-      contents: contents,
-      config: {
+    let replyText = "";
+    try {
+      replyText = await generateWithGemini(contents, {
         systemInstruction: IRAQI_ASSISTANT_SYSTEM_INSTRUCTION,
         temperature: 0.85,
-      }
-    });
+      });
+    } catch (genErr) {
+      console.warn("Gemini generation unavailable, falling back gracefully:", genErr);
+      replyText = getSmartIraqiFallback(message);
+    }
 
-    const reply = response.text || "هلا بيك عيوني! اني هنا وياك، تكدر تسألني أي شي عن مشاريع سلسبيل وخدماتها الرهيبة!";
+    const reply = replyText || getSmartIraqiFallback(message);
     res.json({ reply });
   } catch (error: any) {
     console.error("Chat error:", error);
     res.json({
-      reply: "هلا والله عيوني! نورت البورتفوليو. سلسبيل جاهزة تبرمجلك وتصمملك أحلى مشروع! تكدر ترسل تفاصيل طلبك من قسم التواصل وراح نتواصل وياك فورا 🚀"
+      reply: getSmartIraqiFallback(req.body?.message || "")
     });
   }
 });
@@ -343,27 +413,20 @@ app.post("/api/demo/summarize", async (req, res) => {
       return res.status(400).json({ error: "يرجى إدخال النص المراد تلخيصه" });
     }
 
-    const ai = getGeminiClient();
-    if (!ai) {
-      return res.json({
-        summary: `📌 **ملخص ذكي من سلسبيل للمادة: ${subject || 'عامة'}**\n\n1. **الفكرة الجوهرية**: تلخيص مكثف ومنظم بدون حشو.\n2. **النقاط المفتاحية**: تم استخراج 3 مفاهيم أساسية.\n3. **سؤال وزاري متوقع**: ما هو التطبيق العملي لهذه النظرية؟\n\n💡 *نصيحة سلسبيل: راجع المخطط البصري قبل النوم للرسوخ الكامل!*`
-      });
-    }
+    const defaultSummary = `📌 **ملخص ذكي من سلسبيل للمادة: ${subject || 'عامة'}**\n\n1. **الفكرة الجوهرية**: تم استخلاص جوهر الموضوع بأسلوب مكثف وواضح يسهل استيعابه سريعاً.\n2. **النقاط المفتاحية**: \n   - التركيز على المفاهيم والأسس الجوهرية.\n   - ربط الأفكار بتطبيقات عملية واقعية.\n3. **سؤال امتحاني متوقع**: ما هي الأهمية التطبيقية لهذا المفهوم في سوق العمل؟\n\n💡 *نصيحة سلسبيل: راجع المخطط الذهني وركز على النقاط الأساسية لضمان الامتياز!*`;
 
-    const prompt = `أنت خبير التلخيص الأكاديمي وصناعة الملازم الذكية من فريق SlsabilSOS.
+    try {
+      const prompt = `أنت خبير التلخيص الأكاديمي وصناعة الملازم الذكية من فريق SlsabilSOS.
 قم بتلخيص النص التالي لمادة (${subject || 'عامة'}) للمرحلة (${level || 'الجامعية'}) بأسلوب ملخص ذكي، جذاب، منظم بخرائط نقاطية، وسهل الحفظ والتركيز للامتحانات:
 النص:
 ${text}`;
 
-    const response = await ai.models.generateContent({
-      model: "gemini-3.7-flash",
-      contents: prompt,
-      config: {
-        temperature: 0.7,
-      }
-    });
-
-    res.json({ summary: response.text });
+      const summaryText = await generateWithGemini(prompt, { temperature: 0.7 });
+      res.json({ summary: summaryText || defaultSummary });
+    } catch (err: any) {
+      console.warn("Summarize Gemini error, fallback returned:", err?.message || err);
+      res.json({ summary: defaultSummary });
+    }
   } catch (err: any) {
     res.status(500).json({ error: "فشل التلخيص", details: err.message });
   }
@@ -372,14 +435,10 @@ ${text}`;
 app.post("/api/demo/ad-script", async (req, res) => {
   try {
     const { productName, tone, targetAudience } = req.body;
-    const ai = getGeminiClient();
-    if (!ai) {
-      return res.json({
-        script: `🎬 **سيناريو إعلان AI احترافي لـ (${productName || 'المنتج'})**\n\n[مشهد 1: لقطة سينمائية مقربة خاطفة مع حركة كاميرا سريعة]\nالمعلق: "تعبت من الحلول التقليدية؟"\n\n[مشهد 2: مؤثرات بصرية ثلاثية الأبعاد تنفجر بالألوان]\nالمعلق: "مع ${productName || 'هذا الحل'}... كلشي يتغير بثواني!"\n\n[مشهد 3: نداء للعمل CTA وشعار البراند يلمع]\nالمعلق: "اطلبه هسة وخليك بالمقدمة!"`
-      });
-    }
+    const defaultScript = `🎬 **سيناريو إعلان AI احترافي لـ (${productName || 'المنتج'})**\n\n[مشهد 1: لقطة سينمائية مقربة خاطفة مع حركة كاميرا سريعة]\nالمعلق: "تعبت من الحلول التقليدية؟"\n\n[مشهد 2: مؤثرات بصرية ثلاثية الأبعاد تنفجر بالألوان والسرعة]\nالمعلق: "مع ${productName || 'هذا الحل'}... كلشي يتغير بثواني وبأعلى جودة!"\n\n[مشهد 3: نداء للعمل CTA وشعار البراند يلمع]\nالمعلق: "اطلبه هسة وخليك دائماً بالمقدمة!"`;
 
-    const prompt = `اكتب سيناريو إعلان تسويقي احترافي ومبتكر بالذكاء الاصطناعي للمنتج: "${productName}"
+    try {
+      const prompt = `اكتب سيناريو إعلان تسويقي احترافي ومبتكر بالذكاء الاصطناعي للمنتج: "${productName || 'منتج ذكي'}"
 النبرة: "${tone || 'حماسية ومبتكرة'}"
 الجمهور المستهدف: "${targetAudience || 'الشباب ورواد الأعمال'}"
 قسّم السكربت إلى:
@@ -387,15 +446,12 @@ app.post("/api/demo/ad-script", async (req, res) => {
 2. نصوص التعليق الصوتي (Voiceover Script)
 3. الموسيقى والمؤثرات الصوتية (Sound Design)`;
 
-    const response = await ai.models.generateContent({
-      model: "gemini-3.7-flash",
-      contents: prompt,
-      config: {
-        temperature: 0.8,
-      }
-    });
-
-    res.json({ script: response.text });
+      const scriptText = await generateWithGemini(prompt, { temperature: 0.8 });
+      res.json({ script: scriptText || defaultScript });
+    } catch (err: any) {
+      console.warn("Ad script Gemini error, fallback returned:", err?.message || err);
+      res.json({ script: defaultScript });
+    }
   } catch (err: any) {
     res.status(500).json({ error: "فشل توليد السكربت", details: err.message });
   }
@@ -404,25 +460,18 @@ app.post("/api/demo/ad-script", async (req, res) => {
 app.post("/api/demo/story", async (req, res) => {
   try {
     const { title, genre, moral } = req.body;
-    const ai = getGeminiClient();
-    if (!ai) {
-      return res.json({
-        story: `📖 **قصة: ${title || 'مغامرة في وادي الأسرار'}**\n\nفي قديم الزمان، بين تلال الغابة السحرية، كان هناك قط شجاع يدعى 'SOS'. لم يكن قطاً عادياً، بل كان يمتلك حاسوباً صغيراً يفك به شفرات الطبيعة.\n\nوفي أحد الأيام، واجهت القرية لغزاً حير الجميع... بفضل حكمته وتعاون الأصدقاء، استطاع حل اللغز ونشر السلام.\n\nالحكمة: الإبداع والذكاء يصنعان المعجزات دائماً.`
-      });
-    }
+    const defaultStory = `📖 **قصة: ${title || 'مغامرة في وادي الأسرار'}**\n\nفي قديم الزمان، بين تلال الغابة السحرية، كان هناك بطل ذكي ومبدع. لم يكن عادياً، بل كان يمتلك شغفاً استثنائياً بالاكتشاف والابتكار.\n\nوفي أحد الأيام، واجهت القرية لغزاً حير الجميع... بفضل حكمته وشجاعته وتعاون الأصدقاء، استطاع حل اللغز ونشر السلام والسعادة.\n\nالحكمة: الإبداع والذكاء والتعاون يصنعون المعجزات دائماً.`;
 
-    const prompt = `اكتب قصة قصيرة مشوقة جداً بعنوان "${title || 'رحلة الأحلام'}" بنوع (${genre || 'مغامرات أطفال خيالية'}) وهدفها العبرة: (${moral || 'التعاون والشجاعة والإبداع'}).
+    try {
+      const prompt = `اكتب قصة قصيرة مشوقة جداً بعنوان "${title || 'رحلة الأحلام'}" بنوع (${genre || 'مغامرات أطفال خيالية'}) وهدفها العبرة: (${moral || 'التعاون والشجاعة والإبداع'}).
 اكتبها بأسلوب أدبي مشوق مناسب للتحويل إلى كتيب PDF للأطفال أو القراء.`;
 
-    const response = await ai.models.generateContent({
-      model: "gemini-3.7-flash",
-      contents: prompt,
-      config: {
-        temperature: 0.85,
-      }
-    });
-
-    res.json({ story: response.text });
+      const storyText = await generateWithGemini(prompt, { temperature: 0.85 });
+      res.json({ story: storyText || defaultStory });
+    } catch (err: any) {
+      console.warn("Story Gemini error, fallback returned:", err?.message || err);
+      res.json({ story: defaultStory });
+    }
   } catch (err: any) {
     res.status(500).json({ error: "فشل توليد القصة", details: err.message });
   }

@@ -4,7 +4,7 @@ import { HeroSection } from './components/HeroSection';
 import { ServicesSection } from './components/ServicesSection';
 import { ProjectsSection } from './components/ProjectsSection';
 import { ServiceDemosSection } from './components/ServiceDemosSection';
-import { ContactSection } from './components/ContactSection';
+import { SocialInteractiveMenu } from './components/SocialInteractiveMenu';
 import { Footer } from './components/Footer';
 import { IraqiAIChatbot } from './components/IraqiAIChatbot';
 import { AdminDashboard } from './components/AdminDashboard';
@@ -27,7 +27,6 @@ export default function App() {
     return INITIAL_PROJECTS;
   });
   const [activeSection, setActiveSection] = useState('hero');
-  const [prefilledService, setPrefilledService] = useState('');
   const [activeDemoTab, setActiveDemoTab] = useState('tts');
 
   // Save projects to localStorage whenever updated
@@ -38,7 +37,7 @@ export default function App() {
   // Track active scroll section
   useEffect(() => {
     const handleScroll = () => {
-      const sections = ['hero', 'services', 'projects', 'demos', 'contact'];
+      const sections = ['hero', 'social-hub', 'services', 'projects', 'demos'];
       const scrollPosition = window.scrollY + 200;
 
       for (const section of sections) {
@@ -67,11 +66,7 @@ export default function App() {
   };
 
   const handleSelectServiceForInquiry = (serviceTitle: string) => {
-    setPrefilledService(serviceTitle);
-    const contactEl = document.getElementById('contact');
-    if (contactEl) {
-      contactEl.scrollIntoView({ behavior: 'smooth' });
-    }
+    setIsChatOpen(true);
   };
 
   return (
@@ -89,6 +84,11 @@ export default function App() {
       <main className="flex-grow">
         <HeroSection onOpenChat={() => setIsChatOpen(true)} />
 
+        {/* Interactive Social Media Accounts Hub */}
+        <section id="social-hub" className="py-6 sm:py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto scroll-mt-24">
+          <SocialInteractiveMenu variant="inline" />
+        </section>
+
         <ServicesSection
           onSelectServiceForDemo={handleSelectServiceForDemo}
           onSelectServiceForInquiry={handleSelectServiceForInquiry}
@@ -100,8 +100,6 @@ export default function App() {
         />
 
         <ServiceDemosSection initialTab={activeDemoTab} />
-
-        <ContactSection prefilledService={prefilledService} />
       </main>
 
       {/* Footer */}

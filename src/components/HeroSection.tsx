@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sparkles, ArrowLeft, Bot, Palette, Code, CheckCircle, Flame, Star, Laptop, ShieldCheck, Download } from 'lucide-react';
+import { Sparkles, ArrowLeft, Bot, Palette, Code, CheckCircle, Flame, Star, Laptop, ShieldCheck, Download, Instagram, Youtube } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 interface HeroSectionProps {
@@ -121,6 +121,39 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenChat }) => {
               >
                 <Laptop className="w-4 h-4 text-blue-400" />
                 <span>مشاهدة معرض المشاريع</span>
+              </a>
+            </div>
+
+            {/* Interactive Social Quick Pills */}
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <span className="text-xs text-slate-400 font-medium">حساباتي الرسمية:</span>
+              <a
+                href="https://instagram.com/slsabil_sos"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-pink-950/50 hover:bg-pink-900/60 text-pink-300 border border-pink-800/50 text-xs font-bold transition-all hover:scale-105"
+              >
+                <Instagram className="w-3.5 h-3.5 text-pink-400" />
+                <span className="font-mono">@slsabil_sos</span>
+                <span className="text-[10px] text-pink-200">↗</span>
+              </a>
+
+              <a
+                href="https://youtube.com/@SlsabilSOS"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-950/50 hover:bg-red-900/60 text-red-300 border border-red-800/50 text-xs font-bold transition-all hover:scale-105"
+              >
+                <Youtube className="w-3.5 h-3.5 text-red-400" />
+                <span className="font-mono">@SlsabilSOS</span>
+                <span className="text-[10px] text-red-200">↗</span>
+              </a>
+
+              <a
+                href="#social-hub"
+                className="text-xs text-blue-400 hover:text-blue-300 font-bold underline underline-offset-2 pr-1"
+              >
+                عرض البطاقات التفاعلية ورموز QR
               </a>
             </div>
 
