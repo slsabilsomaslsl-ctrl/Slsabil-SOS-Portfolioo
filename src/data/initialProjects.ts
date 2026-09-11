@@ -9,7 +9,7 @@ export const INITIAL_PROJECTS: ProjectItem[] = [
     description: 'الموقع والبورتفوليو الذي تتصفحه الآن! مبني بأسلوب الجرنج والتصميم التفاعلي، مع مساعد ذكاء اصطناعي عراقي ولوحة تحكم متكاملة للمشاريع والرسائل.',
     image: '/banner.jpg',
     tags: ['React', 'TypeScript', 'TailwindCSS', 'Gemini AI', 'Grunge UI', 'Express'],
-    link: '#',
+    link: 'https://instagram.com/slsabil_sos',
     isSpecialNote: true,
     specialNoteText: 'ملاحظه: هذا اني سويته ضمن المشاريع هيهي 🐱✨',
     featured: true,
@@ -24,7 +24,7 @@ export const INITIAL_PROJECTS: ProjectItem[] = [
     description: 'إنتاج إعلان ترويجي كامل بالذكاء الاصطناعي شمل توليد المشاهد الخيالية، السكربت الإعلاني المشوق، وتوليد المؤثرات الصوتية والموسيقى التصويرية.',
     image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800&q=80',
     tags: ['AI Video', 'Prompt Engineering', 'Sound FX', 'Motion Ads'],
-    link: '#',
+    link: 'https://youtube.com/@SlsabilSOS',
     featured: true,
     date: '2025',
     client: 'CyberStore Co.'
@@ -37,7 +37,7 @@ export const INITIAL_PROJECTS: ProjectItem[] = [
     description: 'متجر رقمي عصري مع عربة تسوق ذكية، فلترة منتجات فورية، لوحة إدارة للمخزون، وتجربة مستخدم فائقة السرعة.',
     image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80',
     tags: ['React', 'Store Engine', 'Shopping Cart', 'Payment Gateway'],
-    link: '#',
+    link: 'https://github.com',
     featured: true,
     date: '2025',
     client: 'Urban Chic'
@@ -50,7 +50,7 @@ export const INITIAL_PROJECTS: ProjectItem[] = [
     description: 'إنتاج 10 حلقات كرتونية بالذكاء الاصطناعي مع شخصيات متناسقة، دبلجة صوتية لطيفة للأطفال، وتصميم أغلفة جذابة حققت آلاف المشاهدات.',
     image: 'https://images.unsplash.com/photo-1566438480900-0609be27a4be?auto=format&fit=crop&w=800&q=80',
     tags: ['AI Kids Animation', 'Voiceover', 'YouTube SEO', 'Storytelling'],
-    link: '#',
+    link: 'https://youtube.com/@SlsabilSOS',
     featured: true,
     date: '2025',
     client: 'Little Stars TV'

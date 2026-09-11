@@ -171,10 +171,25 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                 <span className="text-xs text-slate-500 font-mono">
                   {project.date || '2025'}
                 </span>
-                <span className="flex items-center gap-1 text-xs font-bold text-blue-400 group-hover:translate-x-[-4px] transition-transform">
-                  <span>عرض التفاصيل</span>
-                  <Eye className="w-3.5 h-3.5" />
-                </span>
+                <div className="flex items-center gap-2">
+                  {project.link && project.link !== '#' && (
+                    <a
+                      href={project.link.startsWith('http') ? project.link : `https://${project.link}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-950/80 hover:bg-emerald-900 text-emerald-300 border border-emerald-800/60 text-[11px] font-bold transition-all hover:scale-105 shadow-sm"
+                      title="دخول التطبيق وتجربته حياً"
+                    >
+                      <span>دخول التطبيق</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                  <span className="flex items-center gap-1 text-xs font-bold text-blue-400 group-hover:translate-x-[-4px] transition-transform">
+                    <span>عرض التفاصيل</span>
+                    <Eye className="w-3.5 h-3.5" />
+                  </span>
+                </div>
               </div>
             </div>
           ))}
@@ -262,20 +277,35 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
             </div>
 
             {/* Modal Actions */}
-            <div className="pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-4">
+            <div className="pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
               <button
                 onClick={() => setSelectedProject(null)}
                 className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-bold border border-slate-800"
               >
                 إغلاق النافذة
               </button>
-              <a
-                href="#contact"
-                onClick={() => setSelectedProject(null)}
-                className="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-lg shadow-blue-600/30"
-              >
-                طلب مشروع مشابه
-              </a>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {selectedProject.link && selectedProject.link !== '#' && (
+                  <a
+                    href={selectedProject.link.startsWith('http') ? selectedProject.link : `https://${selectedProject.link}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-black shadow-lg shadow-emerald-600/30 transition-all hover:scale-105"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span>دخول التطبيق / المعاينة الحية ↗</span>
+                  </a>
+                )}
+
+                <a
+                  href="#contact"
+                  onClick={() => setSelectedProject(null)}
+                  className="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-lg shadow-blue-600/30"
+                >
+                  طلب مشروع مشابه
+                </a>
+              </div>
             </div>
           </div>
         </div>

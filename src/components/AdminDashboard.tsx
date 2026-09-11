@@ -31,10 +31,25 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [projectDescription, setProjectDescription] = useState('');
   const [projectImage, setProjectImage] = useState('/banner.jpg');
   const [projectTags, setProjectTags] = useState('React, AI, Tailwind');
-  const [projectLink, setProjectLink] = useState('#');
+  const [projectLink, setProjectLink] = useState('');
   const [isSpecialNote, setIsSpecialNote] = useState(false);
   const [specialNoteText, setSpecialNoteText] = useState('ملاحظه: هذا اني سويته ضمن المشاريع هيهي 🤓✨');
   const [isFeatured, setIsFeatured] = useState(true);
+
+  // Form Reset Helper
+  const resetForm = () => {
+    setEditingProjectId(null);
+    setProjectTitle('');
+    setProjectCategory('تطبيقات ومتاجر ويب');
+    setCategorySlug('apps');
+    setProjectDescription('');
+    setProjectImage('/banner.jpg');
+    setProjectTags('React, AI, Tailwind');
+    setProjectLink('');
+    setIsSpecialNote(false);
+    setSpecialNoteText('ملاحظه: هذا اني سويته ضمن المشاريع هيهي 🤓✨');
+    setIsFeatured(true);
+  };
 
   // Fetch inquiries from server
   const fetchInquiries = async () => {
@@ -66,29 +81,44 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     }
 
     const tagsArray = projectTags.split(',').map(t => t.trim()).filter(Boolean);
+    const sanitizedLink = projectLink.trim();
 
     if (editingProjectId) {
       // Update existing project
+      const updatedProjectData = {
+        title: projectTitle,
+        category: projectCategory,
+        categorySlug,
+        description: projectDescription,
+        image: projectImage || '/banner.jpg',
+        tags: tagsArray.length > 0 ? tagsArray : ['SlsabilSOS'],
+        link: sanitizedLink || '#',
+        isSpecialNote,
+        specialNoteText,
+        featured: isFeatured
+      };
+
+      try {
+        await fetch(`/api/projects/${editingProjectId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(updatedProjectData)
+        });
+      } catch (err) {
+        console.error(err);
+      }
+
       const updated = projects.map(p => {
         if (p.id === editingProjectId) {
           return {
             ...p,
-            title: projectTitle,
-            category: projectCategory,
-            categorySlug,
-            description: projectDescription,
-            image: projectImage,
-            tags: tagsArray,
-            link: projectLink,
-            isSpecialNote,
-            specialNoteText,
-            featured: isFeatured
+            ...updatedProjectData
           };
         }
         return p;
       });
       onUpdateProjects(updated);
-      setEditingProjectId(null);
+      resetForm();
       alert('تم تحديث بيانات المشروع بنجاح!');
     } else {
       // Add new project
@@ -100,7 +130,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         description: projectDescription,
         image: projectImage || '/banner.jpg',
         tags: tagsArray.length > 0 ? tagsArray : ['SlsabilSOS'],
-        link: projectLink || '#',
+        link: sanitizedLink || '#',
         isSpecialNote,
         specialNoteText,
         featured: isFeatured,
@@ -120,14 +150,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
       onUpdateProjects([newProj, ...projects]);
       confetti({ particleCount: 50, spread: 60 });
+      resetForm();
       alert('تمت إضافة المشروع الجديد بنجاح للمعرض!');
     }
-
-    // Reset Form
-    setProjectTitle('');
-    setProjectDescription('');
-    setProjectTags('React, AI, Tailwind');
-    setIsSpecialNote(false);
   };
 
   const handleEditClick = (p: ProjectItem) => {
@@ -138,9 +163,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setProjectDescription(p.description);
     setProjectImage(p.image);
     setProjectTags(p.tags.join(', '));
-    setProjectLink(p.link || '#');
+    setProjectLink(p.link && p.link !== '#' ? p.link : '');
     setIsSpecialNote(Boolean(p.isSpecialNote));
-    setSpecialNoteText(p.specialNoteText || 'ملاحظه: هذا اني سويته ضمن المشاريع هيهي');
+    setSpecialNoteText(p.specialNoteText || 'ملاحظه: هذا اني سويته ضمن المشاريع هيهي 🤓✨');
     setIsFeatured(Boolean(p.featured));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -241,11 +266,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </h3>
                 {editingProjectId && (
                   <button
-                    onClick={() => {
-                      setEditingProjectId(null);
-                      setProjectTitle('');
-                      setProjectDescription('');
-                    }}
+                    onClick={resetForm}
                     className="text-xs text-slate-400 hover:text-white"
                   >
                     إلغاء التعديل
@@ -294,7 +315,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
 
                 <div>
-                  <label className="block font-bold text-slate-300 mb-1">وصف المشروع:</label>
+                  <label className="block font-bold text-slate-300 mb-1">وصف المشروع: *</label>
                   <textarea
                     rows={3}
                     required
@@ -303,6 +324,57 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     onChange={(e) => setProjectDescription(e.target.value)}
                     className="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-white outline-none"
                   />
+                </div>
+
+                {/* App Entrance / Live Link Field */}
+                <div className="p-3.5 rounded-2xl bg-slate-950/80 border border-emerald-900/40 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <label className="flex items-center gap-1.5 font-bold text-emerald-300">
+                      <ExternalLink className="w-4 h-4 text-emerald-400" />
+                      <span>رابط دخول التطبيق / المعاينة الحية:</span>
+                    </label>
+                    {projectLink && projectLink !== '#' && (
+                      <a
+                        href={projectLink.startsWith('http') ? projectLink : `https://${projectLink}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-1 text-[11px] text-emerald-400 hover:text-emerald-300 underline font-mono"
+                      >
+                        <span>تجربة الرابط ↗</span>
+                      </a>
+                    )}
+                  </div>
+                  
+                  <input
+                    type="url"
+                    placeholder="مثال: https://my-app.com أو https://github.com/..."
+                    value={projectLink}
+                    onChange={(e) => setProjectLink(e.target.value)}
+                    className="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-white placeholder:text-slate-500 text-xs focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none text-left font-mono"
+                    dir="ltr"
+                  />
+
+                  <div className="flex items-center justify-between text-[11px] text-slate-400">
+                    <span>يُمكّن زوار المعرض من النقر على زر «دخول التطبيق ↗» لتجربة العمل حياً</span>
+                    <div className="flex gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setProjectLink('https://')}
+                        className="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-[10px] text-slate-300 hover:text-white"
+                      >
+                        https://
+                      </button>
+                      {projectLink && (
+                        <button
+                          type="button"
+                          onClick={() => setProjectLink('')}
+                          className="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-[10px] text-rose-400 hover:text-rose-300"
+                        >
+                          مسح
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 </div>
 
                 <div>
@@ -399,7 +471,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           )}
                         </div>
                         <p className="text-xs text-slate-400 line-clamp-1">{proj.description}</p>
-                        <div className="text-[11px] text-blue-400 font-mono">{proj.category}</div>
+                        <div className="flex flex-wrap items-center gap-2 text-[11px] pt-0.5">
+                          <span className="text-blue-400 font-mono">{proj.category}</span>
+                          {proj.link && proj.link !== '#' ? (
+                            <a
+                              href={proj.link.startsWith('http') ? proj.link : `https://${proj.link}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-950/70 border border-emerald-800/50 text-emerald-300 hover:text-emerald-200 font-mono text-[10px] transition-colors"
+                              title={proj.link}
+                            >
+                              <ExternalLink className="w-2.5 h-2.5" />
+                              <span>رابط التطبيق ↗</span>
+                            </a>
+                          ) : (
+                            <span className="text-slate-600 text-[10px]">بدون رابط تطبيق</span>
+                          )}
+                        </div>
                       </div>
                     </div>
 
